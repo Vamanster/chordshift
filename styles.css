@@ -25,6 +25,11 @@
     --original-text: #7FB2E5;
     --original-ink: #0C2A4A;
     --original-outline: #2F5F8F;
+    --original-soft: #1C2B3B;
+    --clash: #E0685C;
+    --clash-soft: #3B2220;
+    --valid: #6CC58A;
+    --valid-soft: #1C3324;
     color-scheme: dark;
 }
 
@@ -48,6 +53,11 @@
     --key-label: #A39E93;
     --original: #8DBBE8;
     --original-text: #2F5F8F;
+    --original-soft: #E3EEF9;
+    --clash: #B83A2E;
+    --clash-soft: #FBE5E2;
+    --valid: #2E7D4A;
+    --valid-soft: #E2F3E7;
     color-scheme: light;
 }
 
@@ -242,6 +252,12 @@ button {
     color: var(--accent-ink);
 }
 
+/* Doesn't fit the key: dashed outline until tapped */
+.chord-chip.clash:not(.selected) {
+    border-color: var(--clash);
+    border-style: dashed;
+}
+
 .chord-chip.dragging {
     z-index: 2;
     border-color: var(--accent);
@@ -272,6 +288,65 @@ button {
 
 /* Capo neck */
 
+
+/* Key check: its own panel below the original chords with two boxes, (Key of: …) (Valid/Invalid);
+   tap anywhere to open the sheet */
+.key-panel {
+    padding: 6px;
+}
+
+.key-check {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    text-align: left;
+}
+
+.key-check:disabled {
+    cursor: default;
+}
+
+.key-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: var(--raised);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.key-cell-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.key-validity {
+    min-width: 92px;
+    color: var(--muted);
+}
+
+.key-validity.valid {
+    border-color: transparent;
+    background-color: var(--valid-soft);
+    color: var(--valid);
+}
+
+.key-validity.invalid {
+    border-color: transparent;
+    background-color: var(--clash-soft);
+    color: var(--clash);
+}
 
 .capo-badge {
     padding: 0 8px;
@@ -668,6 +743,7 @@ button {
 }
 
 .sheet-add {
+    flex-shrink: 0;
     margin: 0 16px 16px;
     height: 52px;
     border: none;
@@ -812,6 +888,7 @@ button {
 
 .library-item {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     border-bottom: 1px solid var(--border);
@@ -865,9 +942,209 @@ button {
     font-weight: 600;
 }
 
+.library-confirm {
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+}
+
+.library-confirm-text {
+    flex: 1;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.library-cancel,
+.library-replace {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.library-cancel {
+    border: 1px solid var(--border);
+    background-color: var(--raised);
+}
+
+.library-replace {
+    border: none;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+}
+
 .library-empty {
     padding: 24px 0;
     text-align: center;
     font-size: 14px;
     color: var(--muted);
+}
+
+.sheet-add:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Key check */
+
+#theory-summary {
+    white-space: normal;
+}
+
+.theory-rules .variation-chip {
+    font-size: 14px;
+}
+
+.tonic-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.tonic-grid .variation-chip {
+    height: 40px;
+    font-size: 15px;
+}
+
+.theory-chord {
+    display: grid;
+    grid-template-columns: 24px minmax(52px, auto) auto 1fr 32px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface);
+}
+
+.theory-chord.dragging {
+    position: relative;
+    z-index: 1;
+    border-radius: 10px;
+    background-color: var(--raised);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* Drag handle: no scrolling while touching it */
+.theory-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    font-size: 18px;
+    color: var(--muted);
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.theory-chord.dragging .theory-handle {
+    cursor: grabbing;
+}
+
+.theory-chord.fixable {
+    cursor: pointer;
+}
+
+.theory-chord.open {
+    border-bottom-color: transparent;
+}
+
+.theory-replace {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0 4px 32px;
+}
+
+.theory-replace-label {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.theory-replace .variation-chip {
+    flex: 1;
+    height: 40px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.theory-remove {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background-color: var(--raised);
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.theory-chord-name {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.theory-chord-label {
+    min-width: 28px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: var(--original-soft);
+    color: var(--original-text);
+}
+
+.theory-chord.exception .theory-chord-label {
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+.theory-chord.clash .theory-chord-label {
+    background-color: var(--clash-soft);
+    color: var(--clash);
+}
+
+.theory-chord-detail {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.theory-empty {
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.theory-sevenths {
+    margin-top: 8px;
+}
+
+.suggestion-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 54px;
+}
+
+.suggestion-numeral {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.suggestion-chip.selected .suggestion-numeral {
+    color: var(--accent-ink);
+}
+
+.suggestion-name {
+    font-size: 15px;
+    font-weight: 600;
 }

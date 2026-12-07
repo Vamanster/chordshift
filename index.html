@@ -36,6 +36,13 @@
             <div id="progression" class="chord-row"></div>
         </section>
 
+        <section class="panel key-panel">
+            <button id="key-check" type="button" class="key-check" aria-label="Open key check" disabled>
+                <span class="key-cell"><span class="key-cell-label">Key of:</span> <span id="key-name" class="key-name">—</span></span>
+                <span id="key-validity" class="key-cell key-validity">Add chords</span>
+            </button>
+        </section>
+
         <section class="panel capo-panel">
             <div class="section-label"><span class="section-title">Capo</span><span id="transpose-amount" class="capo-badge">No capo</span></div>
             <div id="instrument-1"></div>
@@ -133,6 +140,38 @@
             </form>
             <div id="save-status" class="save-status" aria-live="polite"></div>
             <div id="library-list" class="sheet-body library-list"></div>
+        </div>
+    </div>
+
+    <div id="theory-sheet" class="sheet" aria-hidden="true">
+        <div class="sheet-backdrop"></div>
+        <div class="sheet-panel" role="dialog" aria-label="Key check">
+            <div class="sheet-grabber">
+                <div class="sheet-handle"></div>
+                <div id="theory-key" class="sheet-preview"></div>
+                <div id="theory-summary" class="sheet-notes"></div>
+            </div>
+            <div class="sheet-body">
+                <div class="variation-heading">Your chords</div>
+                <div id="theory-chords" class="theory-chords"></div>
+                <div class="variation-heading">Likely next</div>
+                <div id="theory-next" class="variation-grid"></div>
+                <div class="variation-heading">Chords that fit</div>
+                <div id="theory-triads" class="variation-grid"></div>
+                <div id="theory-sevenths" class="variation-grid theory-sevenths"></div>
+                <div class="variation-heading">Rule</div>
+                <div id="theory-rules" class="variation-grid theory-rules"></div>
+                <div class="variation-heading">Key</div>
+                <div id="theory-tonics" class="tonic-grid"></div>
+                <label class="setting-row">
+                    <div class="setting-text">
+                        <div class="setting-name">Allow common exceptions</div>
+                        <div class="setting-description">Secondary dominants (V/x), chords borrowed from the parallel key, and the major V in minor keys.</div>
+                    </div>
+                    <input id="theory-exceptions" type="checkbox" class="switch">
+                </label>
+            </div>
+            <button id="theory-add" type="button" class="sheet-add" disabled>Tap a chord to preview it</button>
         </div>
     </div>
 
