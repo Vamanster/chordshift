@@ -70,8 +70,8 @@ button {
     cursor: pointer;
 }
 
-/* One screen tall: the keys take spare height (or give it up) so everything stays visible;
-   once the keys reach their tallest, what's left is spread evenly between the panels */
+/* One screen tall: the keys give up height on short screens so everything stays visible;
+   spare height is spread evenly between the panels */
 /* Spacing grows with screen height: compact on small phones, roomy on tall ones */
 :root {
     --gap: clamp(6px, calc(6px + (100vh - 568px) * 0.03), 16px);
@@ -118,11 +118,16 @@ button {
     justify-content: center;
     width: 38px;
     height: 38px;
-    margin-right: -9px;
     border: none;
     border-radius: 50%;
     background-color: transparent;
     color: var(--muted);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    margin-right: -9px;
 }
 
 .settings-button svg {
@@ -753,4 +758,116 @@ button {
 
 .segmented.disabled {
     opacity: 0.4;
+}
+
+/* Saved progressions */
+
+.save-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 4px;
+}
+
+.save-form input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background-color: var(--raised);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px; /* 16px stops iOS zooming in on focus */
+}
+
+.save-form input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.save-form button {
+    height: 48px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.save-status {
+    min-height: 20px;
+    padding: 0 16px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+}
+
+.library-list {
+    min-height: 120px;
+    padding-top: 0;
+}
+
+.library-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.library-load {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 0;
+    border: none;
+    background: none;
+    text-align: left;
+}
+
+.library-name,
+.library-chords {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.library-name {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.library-chords {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: pre;
+}
+
+.library-delete {
+    flex-shrink: 0;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background-color: var(--raised);
+    color: var(--muted);
+    font-size: 18px;
+}
+
+.library-delete.confirm {
+    border-color: #C2453A;
+    background-color: #C2453A;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.library-empty {
+    padding: 24px 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
 }

@@ -907,6 +907,146 @@ document.getElementById("settings-done").addEventListener("click", () => closeSh
 
 //#endregion
 
+//#region Saved progressions
+
+// Saved as [{ name, chords: [original names], capo, savedAt }], most recent first
+const libraryKey = "chordshift-progressions";
+const librarySheet = document.getElementById("library-sheet");
+const libraryList = document.getElementById("library-list");
+const saveForm = document.getElementById("save-form");
+const saveName = document.getElementById("save-name");
+const saveStatus = document.getElementById("save-status");
+
+// Name of the progression last saved or loaded, offered again so re-saving updates it
+let currentName = "";
+
+function loadLibrary() {
+  try {
+    const list = JSON.parse(localStorage.getItem(libraryKey));
+    return Array.isArray(list) ? list.filter(item => item && item.name && Array.isArray(item.chords)) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function storeLibrary(list) {
+  try {
+    localStorage.setItem(libraryKey, JSON.stringify(list));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// Replace the progression and capo, skipping any chord this version doesn't know
+function setProgression(chords, capo) {
+  selection = null;
+  progressionEl.innerHTML = "";
+  clearHighlight();
+  chords.filter(getChordNotes).forEach(addChord);
+  setCapo(Number.isInteger(capo) && capo >= 0 && capo <= 12 ? capo : 0);
+}
+
+function renderLibrary() {
+  const list = loadLibrary();
+  libraryList.innerHTML = "";
+
+  if (!list.length) {
+    const empty = document.createElement("div");
+    empty.className = "library-empty";
+    empty.textContent = "No saved progressions yet";
+    libraryList.appendChild(empty);
+    return;
+  }
+
+  list.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "library-item";
+
+    const load = document.createElement("button");
+    load.type = "button";
+    load.className = "library-load";
+    const name = document.createElement("div");
+    name.className = "library-name";
+    name.textContent = item.name;
+    const chords = document.createElement("div");
+    chords.className = "library-chords";
+    chords.textContent = item.chords.join(" · ") + (item.capo ? `   Capo ${item.capo}` : "");
+    load.append(name, chords);
+    load.addEventListener("click", () => {
+      setProgression(item.chords, item.capo);
+      currentName = item.name;
+      closeSheet(librarySheet);
+    });
+
+    // First tap asks, second tap deletes
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "library-delete";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", `Delete ${item.name}`);
+    remove.addEventListener("click", () => {
+      if (!remove.classList.contains("confirm")) {
+        remove.classList.add("confirm");
+        remove.textContent = "Delete";
+        return;
+      }
+      storeLibrary(loadLibrary().filter(other => other.name !== item.name));
+      if (currentName === item.name) {
+        currentName = "";
+      }
+      saveStatus.textContent = `Deleted “${item.name}”`;
+      renderLibrary();
+    });
+
+    row.append(load, remove);
+    libraryList.appendChild(row);
+  });
+}
+
+document.getElementById("library-button").addEventListener("click", () => {
+  saveName.value = currentName;
+  saveStatus.textContent = getOriginals().length ? "" : "Add chords to save them, or load a saved progression";
+  renderLibrary();
+  openSheet(librarySheet);
+});
+
+saveForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = saveName.value.trim();
+  const chords = getOriginals();
+
+  if (!chords.length) {
+    saveStatus.textContent = "Add some chords first";
+    return;
+  }
+  if (!name) {
+    saveStatus.textContent = "Enter a name";
+    saveName.focus();
+    return;
+  }
+
+  // Saving under an existing name (any case) replaces it
+  const list = loadLibrary();
+  const existing = list.findIndex(item => item.name.toLowerCase() === name.toLowerCase());
+  if (existing >= 0) {
+    list.splice(existing, 1);
+  }
+  list.unshift({ name, chords, capo: transposeAmount, savedAt: Date.now() });
+
+  if (!storeLibrary(list)) {
+    saveStatus.textContent = "Couldn't save on this device";
+    return;
+  }
+
+  currentName = name;
+  saveStatus.textContent = existing >= 0 ? `Updated “${name}”` : `Saved “${name}”`;
+  saveName.blur();
+  renderLibrary();
+});
+
+//#endregion
+
 //#region Keyboard
 
 const keys = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];

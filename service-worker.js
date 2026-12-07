@@ -1,4 +1,4 @@
-const cacheName = 'chordshift-pwa-cache-v15';
+const cacheName = 'chordshift-pwa-cache-v16';
 const assets = [
   './',
   './manifest.json',

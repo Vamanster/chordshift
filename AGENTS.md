@@ -8,8 +8,8 @@ A progressive web app (PWA) for transposing guitar chords to other instruments. 
 
 | File | Purpose |
 |---|---|
-| `index.html` | Single page layout: header, original chords, capo neck, chord title and piano keyboard, transposed chords, root-note dock, chord picker and settings sheets |
-| `app.js` | All application logic (484 lines): service worker registration, chord transposition, fretboard rendering, chord data, chord picker, piano keyboard |
+| `index.html` | Single page layout: header, original chords, capo neck, chord title and piano keyboard, transposed chords, root-note dock, chord picker, settings and saved-progressions sheets |
+| `app.js` | All application logic: service worker registration, chord transposition, fretboard rendering, chord data, chord picker, voicing, settings, saved progressions, piano keyboard |
 | `styles.css` | All styles. Theme tokens on `:root` (dark "stage" default) with a `[data-theme="light"]` variant; components use only the tokens |
 | `manifest.json` | PWA manifest |
 | `service-worker.js` | Cache-first service worker |
@@ -31,7 +31,9 @@ Three `#region` sections:
 
 6. **Settings**: Gear button in the header opens `#settings-sheet`. `settings` (`theme`, `smartVoicing`, `handSpan`) persists to localStorage under `chordshift-settings` (wrapped in try/catch).
 
-7. **Keyboard**: Piano keyboard built dynamically (one octave, or C3–B4 when smart hand position is on). `showChord(name, progressionIndex, row)` highlights one chord via `markChord()` (voicings with `data-finger` badges when smart hand position is on).
+7. **Saved progressions**: Bookmark button in the header opens `#library-sheet`. Saving stores `{ name, chords, capo, savedAt }` (most recent first) in localStorage under `chordshift-progressions`; saving under an existing name (case-insensitive) replaces it. Tapping a saved item calls `setProgression(chords, capo)`; delete asks with a second tap. `currentName` pre-fills the name field so re-saving updates the loaded progression.
+
+8. **Keyboard**: Piano keyboard built dynamically (one octave, or C3–B4 when smart hand position is on). `showChord(name, progressionIndex, row)` highlights one chord via `markChord()` (voicings with `data-finger` badges when smart hand position is on).
 
 ## Progression
 
