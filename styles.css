@@ -70,13 +70,27 @@ button {
     cursor: pointer;
 }
 
+/* One screen tall: the keys take spare height (or give it up) so everything stays visible;
+   once the keys reach their tallest, what's left is spread evenly between the panels */
+/* Spacing grows with screen height: compact on small phones, roomy on tall ones */
+:root {
+    --gap: clamp(6px, calc(6px + (100vh - 568px) * 0.03), 16px);
+    --pad: clamp(6px, calc(6px + (100vh - 568px) * 0.04), 18px);
+}
+
 #main {
     max-width: 520px;
-    min-height: 100vh;
-    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+}
+
+#main > * {
+    flex-shrink: 0;
 }
 
 /* Header */
@@ -85,11 +99,11 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 16px 6px;
+    padding: var(--gap) 16px 0;
 }
 
 .logo {
-    font-size: 22px;
+    font-size: 19px;
     font-weight: 600;
     letter-spacing: -0.01em;
 }
@@ -102,9 +116,9 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -10px;
+    width: 38px;
+    height: 38px;
+    margin-right: -9px;
     border: none;
     border-radius: 50%;
     background-color: transparent;
@@ -119,10 +133,10 @@ button {
 /* Each region sits on its own panel with a centred title */
 
 .panel {
-    margin: 10px 12px 0;
-    padding: 12px;
+    margin: var(--gap) 10px 0;
+    padding: var(--pad) 12px calc(var(--pad) + 2px);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 14px;
     background-color: var(--surface);
 }
 
@@ -131,39 +145,38 @@ button {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 12px;
+    gap: 6px;
+    margin-bottom: calc(var(--pad) * 0.6);
+    font-size: 11px;
+    line-height: 16px;
     color: var(--muted);
 }
 
 .section-title {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
 .section-hint {
-    margin: -4px 0 6px;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--muted);
-    text-align: center;
 }
 
 /* Chord rows: originals at the top, transposed below the keyboard */
 
 .transposed-panel {
-    margin-bottom: 12px;
+    margin-bottom: var(--gap);
 }
 
 .chord-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding-top: 6px;
+    gap: 6px;
+    min-height: 34px;
+    padding-top: calc(var(--pad) * 0.5);
 }
 
 #progression:empty::before {
@@ -172,10 +185,10 @@ button {
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 44px;
+    min-height: 34px;
     border: 1.5px dashed var(--border);
-    border-radius: 12px;
-    font-size: 14px;
+    border-radius: 10px;
+    font-size: 13px;
     color: var(--muted);
 }
 
@@ -184,7 +197,7 @@ button {
     text-align: center;
     font-size: 13px;
     color: var(--muted);
-    line-height: 44px;
+    line-height: 34px;
 }
 
 .chord-chip {
@@ -192,13 +205,13 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 56px;
-    height: 44px;
-    padding: 0 12px;
+    min-width: 46px;
+    height: 34px;
+    padding: 0 9px;
     border: 1.5px solid var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
     background-color: var(--raised);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
     touch-action: none;
@@ -214,7 +227,7 @@ button {
 }
 
 .chord-chip.transposed {
-    font-size: 16px;
+    font-size: 15px;
     cursor: pointer;
 }
 
@@ -236,16 +249,16 @@ button {
 .chip-remove {
     display: none;
     position: absolute;
-    top: -9px;
-    right: -9px;
-    width: 24px;
-    height: 24px;
+    top: -8px;
+    right: -8px;
+    width: 22px;
+    height: 22px;
     border: 1px solid var(--border);
     border-radius: 50%;
     background-color: var(--raised);
     color: var(--text);
     font-size: 16px;
-    line-height: 20px;
+    line-height: 18px;
 }
 
 .chord-chip.editing .chip-remove {
@@ -256,7 +269,7 @@ button {
 
 
 .capo-badge {
-    padding: 3px 10px;
+    padding: 0 8px;
     border-radius: 10px;
     background-color: var(--accent-soft);
     color: var(--accent-text);
@@ -265,7 +278,7 @@ button {
 
 #instrument-1 {
     display: flex;
-    height: 60px;
+    height: 44px;
     border-radius: 6px;
     overflow: hidden;
     background-color: var(--wood);
@@ -293,8 +306,8 @@ button {
 }
 
 .inlay {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background-color: var(--inlay);
 }
@@ -318,11 +331,13 @@ button {
 
 /* Piano */
 
-.piano-panel {
-    flex: 1;
+/* Capped so one-octave keys stop at about real piano proportions (~280px), and two-octave keys,
+   being half as wide, at ~190px */
+#main > .piano-panel {
+    flex: 0 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    min-height: 0;
 }
 
 .keys-chord {
@@ -330,11 +345,22 @@ button {
     justify-content: center;
     align-items: baseline;
     gap: 10px;
-    min-height: 34px;
-    margin-bottom: 10px;
-    font-size: 26px;
+    min-height: 24px;
+    margin-bottom: calc(var(--pad) * 0.6);
+    font-size: 20px;
     font-weight: 700;
-    line-height: 34px;
+    line-height: 24px;
+}
+
+/* Fixed key height like the neck; shrinks only when the screen is too short */
+#instrument-2 {
+    flex: 0 1 160px;
+    display: flex;
+    min-height: 88px;
+}
+
+#instrument-2:has(.keyboard.wide) {
+    flex-basis: 132px;
 }
 
 .keys-chord[data-row="original"] {
@@ -347,7 +373,7 @@ button {
 
 .keys-chord:empty::before {
     content: "Tap a chord to show it on the keys";
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 400;
     color: var(--muted);
 }
@@ -357,7 +383,7 @@ button {
     display: flex;
     align-items: flex-start;
     width: 100%;
-    height: 160px;
+    height: 100%;
     user-select: none;
     -webkit-user-select: none;
 }
@@ -375,7 +401,7 @@ button {
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    padding-bottom: 8px;
+    padding-bottom: 5px;
     background-color: var(--ivory);
     border: 1px solid var(--key-edge);
     border-top: none;
@@ -419,7 +445,7 @@ button {
 .key[data-finger]::after {
     content: attr(data-finger);
     position: absolute;
-    bottom: 26px;
+    bottom: 21px;
     left: 50%;
     transform: translateX(-50%);
     width: 18px;
@@ -450,7 +476,7 @@ button {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 6px;
-    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    padding: var(--gap) 10px calc(var(--gap) + env(safe-area-inset-bottom));
     background-color: var(--surface);
     border-top: 1px solid var(--border);
 }
@@ -459,7 +485,7 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 52px;
+    height: 44px;
     border: none;
     border-radius: 12px;
     background-color: var(--raised);
@@ -471,7 +497,7 @@ button {
     flex-direction: column;
     align-items: center;
     line-height: 1.1;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 600;
 }
 
@@ -528,7 +554,8 @@ button {
     padding-bottom: env(safe-area-inset-bottom);
 }
 
-.sheet.open .sheet-panel:not(.dragging) {
+/* Stays open while dragging too: the drag offset is set inline and overrides this */
+.sheet.open .sheet-panel {
     transform: translateY(0);
 }
 
