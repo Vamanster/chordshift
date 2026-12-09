@@ -25,6 +25,11 @@
     --original-text: #7FB2E5;
     --original-ink: #0C2A4A;
     --original-outline: #2F5F8F;
+    --original-soft: #1C2B3B;
+    --clash: #E0685C;
+    --clash-soft: #3B2220;
+    --valid: #6CC58A;
+    --valid-soft: #1C3324;
     color-scheme: dark;
 }
 
@@ -48,6 +53,11 @@
     --key-label: #A39E93;
     --original: #8DBBE8;
     --original-text: #2F5F8F;
+    --original-soft: #E3EEF9;
+    --clash: #B83A2E;
+    --clash-soft: #FBE5E2;
+    --valid: #2E7D4A;
+    --valid-soft: #E2F3E7;
     color-scheme: light;
 }
 
@@ -70,13 +80,27 @@ button {
     cursor: pointer;
 }
 
+/* One screen tall: the keys give up height on short screens so everything stays visible;
+   spare height is spread evenly between the panels */
+/* Spacing grows with screen height: compact on small phones, roomy on tall ones */
+:root {
+    --gap: clamp(6px, calc(6px + (100vh - 568px) * 0.03), 16px);
+    --pad: clamp(6px, calc(6px + (100vh - 568px) * 0.04), 18px);
+}
+
 #main {
     max-width: 520px;
-    min-height: 100vh;
-    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+}
+
+#main > * {
+    flex-shrink: 0;
 }
 
 /* Header */
@@ -85,11 +109,11 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 16px 6px;
+    padding: var(--gap) 16px 0;
 }
 
 .logo {
-    font-size: 22px;
+    font-size: 19px;
     font-weight: 600;
     letter-spacing: -0.01em;
 }
@@ -102,13 +126,18 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -10px;
+    width: 38px;
+    height: 38px;
     border: none;
     border-radius: 50%;
     background-color: transparent;
     color: var(--muted);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    margin-right: -9px;
 }
 
 .settings-button svg {
@@ -119,10 +148,10 @@ button {
 /* Each region sits on its own panel with a centred title */
 
 .panel {
-    margin: 10px 12px 0;
-    padding: 12px;
+    margin: var(--gap) 10px 0;
+    padding: var(--pad) 12px calc(var(--pad) + 2px);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 14px;
     background-color: var(--surface);
 }
 
@@ -131,39 +160,38 @@ button {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 12px;
+    gap: 6px;
+    margin-bottom: calc(var(--pad) * 0.6);
+    font-size: 11px;
+    line-height: 16px;
     color: var(--muted);
 }
 
 .section-title {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
 .section-hint {
-    margin: -4px 0 6px;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--muted);
-    text-align: center;
 }
 
 /* Chord rows: originals at the top, transposed below the keyboard */
 
 .transposed-panel {
-    margin-bottom: 12px;
+    margin-bottom: var(--gap);
 }
 
 .chord-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding-top: 6px;
+    gap: 6px;
+    min-height: 34px;
+    padding-top: calc(var(--pad) * 0.5);
 }
 
 #progression:empty::before {
@@ -172,10 +200,10 @@ button {
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 44px;
+    min-height: 34px;
     border: 1.5px dashed var(--border);
-    border-radius: 12px;
-    font-size: 14px;
+    border-radius: 10px;
+    font-size: 13px;
     color: var(--muted);
 }
 
@@ -184,7 +212,7 @@ button {
     text-align: center;
     font-size: 13px;
     color: var(--muted);
-    line-height: 44px;
+    line-height: 34px;
 }
 
 .chord-chip {
@@ -192,13 +220,13 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 56px;
-    height: 44px;
-    padding: 0 12px;
+    min-width: 46px;
+    height: 34px;
+    padding: 0 9px;
     border: 1.5px solid var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
     background-color: var(--raised);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
     touch-action: none;
@@ -214,7 +242,7 @@ button {
 }
 
 .chord-chip.transposed {
-    font-size: 16px;
+    font-size: 15px;
     cursor: pointer;
 }
 
@@ -222,6 +250,12 @@ button {
     background-color: var(--accent);
     border-color: var(--key-outline);
     color: var(--accent-ink);
+}
+
+/* Doesn't fit the key: dashed outline until tapped */
+.chord-chip.clash:not(.selected) {
+    border-color: var(--clash);
+    border-style: dashed;
 }
 
 .chord-chip.dragging {
@@ -236,16 +270,16 @@ button {
 .chip-remove {
     display: none;
     position: absolute;
-    top: -9px;
-    right: -9px;
-    width: 24px;
-    height: 24px;
+    top: -8px;
+    right: -8px;
+    width: 22px;
+    height: 22px;
     border: 1px solid var(--border);
     border-radius: 50%;
     background-color: var(--raised);
     color: var(--text);
     font-size: 16px;
-    line-height: 20px;
+    line-height: 18px;
 }
 
 .chord-chip.editing .chip-remove {
@@ -255,8 +289,67 @@ button {
 /* Capo neck */
 
 
+/* Key check: its own panel below the original chords with two boxes, (Key of: …) (Valid/Invalid);
+   tap anywhere to open the sheet */
+.key-panel {
+    padding: 6px;
+}
+
+.key-check {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    text-align: left;
+}
+
+.key-check:disabled {
+    cursor: default;
+}
+
+.key-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: var(--raised);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.key-cell-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.key-validity {
+    min-width: 92px;
+    color: var(--muted);
+}
+
+.key-validity.valid {
+    border-color: transparent;
+    background-color: var(--valid-soft);
+    color: var(--valid);
+}
+
+.key-validity.invalid {
+    border-color: transparent;
+    background-color: var(--clash-soft);
+    color: var(--clash);
+}
+
 .capo-badge {
-    padding: 3px 10px;
+    padding: 0 8px;
     border-radius: 10px;
     background-color: var(--accent-soft);
     color: var(--accent-text);
@@ -265,7 +358,7 @@ button {
 
 #instrument-1 {
     display: flex;
-    height: 60px;
+    height: 44px;
     border-radius: 6px;
     overflow: hidden;
     background-color: var(--wood);
@@ -293,8 +386,8 @@ button {
 }
 
 .inlay {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background-color: var(--inlay);
 }
@@ -318,11 +411,13 @@ button {
 
 /* Piano */
 
-.piano-panel {
-    flex: 1;
+/* Capped so one-octave keys stop at about real piano proportions (~280px), and two-octave keys,
+   being half as wide, at ~190px */
+#main > .piano-panel {
+    flex: 0 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    min-height: 0;
 }
 
 .keys-chord {
@@ -330,11 +425,22 @@ button {
     justify-content: center;
     align-items: baseline;
     gap: 10px;
-    min-height: 34px;
-    margin-bottom: 10px;
-    font-size: 26px;
+    min-height: 24px;
+    margin-bottom: calc(var(--pad) * 0.6);
+    font-size: 20px;
     font-weight: 700;
-    line-height: 34px;
+    line-height: 24px;
+}
+
+/* Fixed key height like the neck; shrinks only when the screen is too short */
+#instrument-2 {
+    flex: 0 1 160px;
+    display: flex;
+    min-height: 88px;
+}
+
+#instrument-2:has(.keyboard.wide) {
+    flex-basis: 132px;
 }
 
 .keys-chord[data-row="original"] {
@@ -347,7 +453,7 @@ button {
 
 .keys-chord:empty::before {
     content: "Tap a chord to show it on the keys";
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 400;
     color: var(--muted);
 }
@@ -357,7 +463,7 @@ button {
     display: flex;
     align-items: flex-start;
     width: 100%;
-    height: 160px;
+    height: 100%;
     user-select: none;
     -webkit-user-select: none;
 }
@@ -375,7 +481,7 @@ button {
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    padding-bottom: 8px;
+    padding-bottom: 5px;
     background-color: var(--ivory);
     border: 1px solid var(--key-edge);
     border-top: none;
@@ -419,7 +525,7 @@ button {
 .key[data-finger]::after {
     content: attr(data-finger);
     position: absolute;
-    bottom: 26px;
+    bottom: 21px;
     left: 50%;
     transform: translateX(-50%);
     width: 18px;
@@ -450,7 +556,7 @@ button {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 6px;
-    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    padding: var(--gap) 10px calc(var(--gap) + env(safe-area-inset-bottom));
     background-color: var(--surface);
     border-top: 1px solid var(--border);
 }
@@ -459,7 +565,7 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 52px;
+    height: 44px;
     border: none;
     border-radius: 12px;
     background-color: var(--raised);
@@ -471,7 +577,7 @@ button {
     flex-direction: column;
     align-items: center;
     line-height: 1.1;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 600;
 }
 
@@ -528,7 +634,8 @@ button {
     padding-bottom: env(safe-area-inset-bottom);
 }
 
-.sheet.open .sheet-panel:not(.dragging) {
+/* Stays open while dragging too: the drag offset is set inline and overrides this */
+.sheet.open .sheet-panel {
     transform: translateY(0);
 }
 
@@ -636,6 +743,7 @@ button {
 }
 
 .sheet-add {
+    flex-shrink: 0;
     margin: 0 16px 16px;
     height: 52px;
     border: none;
@@ -726,4 +834,317 @@ button {
 
 .segmented.disabled {
     opacity: 0.4;
+}
+
+/* Saved progressions */
+
+.save-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 4px;
+}
+
+.save-form input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background-color: var(--raised);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px; /* 16px stops iOS zooming in on focus */
+}
+
+.save-form input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.save-form button {
+    height: 48px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.save-status {
+    min-height: 20px;
+    padding: 0 16px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+}
+
+.library-list {
+    min-height: 120px;
+    padding-top: 0;
+}
+
+.library-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.library-load {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 0;
+    border: none;
+    background: none;
+    text-align: left;
+}
+
+.library-name,
+.library-chords {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.library-name {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.library-chords {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: pre;
+}
+
+.library-delete {
+    flex-shrink: 0;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background-color: var(--raised);
+    color: var(--muted);
+    font-size: 18px;
+}
+
+.library-delete.confirm {
+    border-color: #C2453A;
+    background-color: #C2453A;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.library-confirm {
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+}
+
+.library-confirm-text {
+    flex: 1;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.library-cancel,
+.library-replace {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.library-cancel {
+    border: 1px solid var(--border);
+    background-color: var(--raised);
+}
+
+.library-replace {
+    border: none;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+}
+
+.library-empty {
+    padding: 24px 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.sheet-add:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Key check */
+
+#theory-summary {
+    white-space: normal;
+}
+
+.theory-rules .variation-chip {
+    font-size: 14px;
+}
+
+.tonic-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.tonic-grid .variation-chip {
+    height: 40px;
+    font-size: 15px;
+}
+
+.theory-chord {
+    display: grid;
+    grid-template-columns: 24px minmax(52px, auto) auto 1fr 32px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface);
+}
+
+.theory-chord.dragging {
+    position: relative;
+    z-index: 1;
+    border-radius: 10px;
+    background-color: var(--raised);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* Drag handle: no scrolling while touching it */
+.theory-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    font-size: 18px;
+    color: var(--muted);
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.theory-chord.dragging .theory-handle {
+    cursor: grabbing;
+}
+
+.theory-chord.fixable {
+    cursor: pointer;
+}
+
+.theory-chord.open {
+    border-bottom-color: transparent;
+}
+
+.theory-replace {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0 4px 32px;
+}
+
+.theory-replace-label {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.theory-replace .variation-chip {
+    flex: 1;
+    height: 40px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.theory-remove {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background-color: var(--raised);
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.theory-chord-name {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.theory-chord-label {
+    min-width: 28px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: var(--original-soft);
+    color: var(--original-text);
+}
+
+.theory-chord.exception .theory-chord-label {
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+.theory-chord.clash .theory-chord-label {
+    background-color: var(--clash-soft);
+    color: var(--clash);
+}
+
+.theory-chord-detail {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.theory-empty {
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.theory-sevenths {
+    margin-top: 8px;
+}
+
+.suggestion-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 54px;
+}
+
+.suggestion-numeral {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.suggestion-chip.selected .suggestion-numeral {
+    color: var(--accent-ink);
+}
+
+.suggestion-name {
+    font-size: 15px;
+    font-weight: 600;
 }
